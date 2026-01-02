@@ -80,7 +80,6 @@ public class CodeWriter {
 
     public void writePushPop(String command, String segment, int index) throws IOException {
         String asmSegment = "";
-        // TODO: TEMP
 
         if (segment.equals("local")) {
             asmSegment = "LCL";
@@ -90,6 +89,8 @@ public class CodeWriter {
             asmSegment = "THIS";
         } else if (segment.equals("that")) {
             asmSegment = "THAT";
+        } else if (segment.equals("temp")) {
+            asmSegment = "R5";
         } else if (segment.equals("constant")) {
             asmSegment = String.valueOf(index);
         } 
@@ -107,6 +108,18 @@ public class CodeWriter {
                 }
                 writer.write("D=M\n");
 
+            } else if (segment.equals("temp")) {
+                writer.write(
+                    // Determine where to push from
+                    "@" + asmSegment + " // push " + segment + " " + index + "\n" +
+                    "D=A\n" +
+                    "@" + index + "\n" +
+                    "D=D+A\n" +
+
+                    // Get value
+                    "A=D\n" +
+                    "D=M\n"
+                );
             } else {
                 writer.write(
                     // Determine where to push from
@@ -145,6 +158,27 @@ public class CodeWriter {
                 }
                 writer.write("M=D\n");
 
+            } else if (segment.equals("temp")) {
+                writer.write(
+                    // Determine where to pop to
+                    "@" + asmSegment + " // pop " + segment + " " + index + "\n" +
+                    "D=A\n" +
+                    "@" + index + "\n" +
+                    "D=D+A\n" +
+                    "@R13\n" +
+                    "M=D\n" +
+
+                    // Get topmost value on the stack
+                    "@SP\n" +
+                    "M=M-1\n" +
+                    "A=M\n" +
+                    "D=M\n" +
+
+                    // Pop to segment
+                    "@R13\n" +
+                    "A=M\n" +
+                    "M=D\n"
+                ); 
             } else {
                 writer.write(
                     // Determine where to pop to
