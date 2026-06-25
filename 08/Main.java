@@ -42,7 +42,11 @@ public class Main {
                         codeWriter.writeIf(parser.arg1());
                     } else if (commandType.equals("C_GOTO")) {
                         codeWriter.writeGoto(parser.arg1());
-                    }
+                    } else if (commandType.equals("C_FUNCTION")) {
+                        codeWriter.writeFunction(parser.arg1(), parser.arg2());
+                    } else if (commandType.equals("C_RETURN")) {
+                        codeWriter.writeReturn();
+                    } 
                 }
             } catch (IOException e) {
                 System.err.println("Unable to open " + file);

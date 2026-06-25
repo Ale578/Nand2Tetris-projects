@@ -227,15 +227,130 @@ public class CodeWriter {
     }
 
     public void writeCall() throws IOException {
-    
+        
     }
+
 
     public void writeReturn() throws IOException {
-    
+        // endFrame = LCL
+        writer.write(
+            "@LCL\n" +
+            "D=M\n" +
+            "@R5\n" +
+            "M=D\n"
+        );
+
+        // retAddr = *(endFrame - 5)
+        writePushPop("C_PUSH", "temp", 0); // temp is R5
+        writePushPop("C_PUSH", "constant", 5);
+        writeArithmetic("sub");
+        writer.write(
+            // Get address
+            "@SP\n" +
+            "M=M-1\n" +
+            "A=M\n" +
+            "D=M\n" +
+            // Access value
+            "A=D\n" +
+            "D=M\n" +
+
+            // Store it
+            "@R6\n" +
+            "M=D\n"
+        );
+
+        // *ARG = pop()
+        writePushPop("C_POP", "argument", 0);
+
+        // SP = ARG + 1
+        writer.write(
+            "@ARG" + " // SP = ARG + 1" + "\n" +
+            "D=M+1\n" +
+            "@SP\n" +
+            "M=D\n" 
+        );
+
+        // THAT = *(endFrame - 1)
+        writePushPop("C_PUSH", "temp", 0);
+        writePushPop("C_PUSH", "constant", 1);
+        writeArithmetic("sub");
+        writer.write(
+            // Get address
+            "@SP\n" +
+            "M=M-1\n" +
+            "A=M\n" +
+            "D=M\n" +
+            // Access value
+            "A=D\n" +
+            "D=M\n" +
+            // Store it
+            "@THAT\n" +
+            "M=D\n"
+        );
+
+        // THIS = *(endFrame - 2)
+        writePushPop("C_PUSH", "temp", 0);
+        writePushPop("C_PUSH", "constant", 2);
+        writeArithmetic("sub");
+        writer.write(
+            // Get address
+            "@SP\n" +
+            "M=M-1\n" +
+            "A=M\n" +
+            "D=M\n" +
+            // Access value
+            "A=D\n" +
+            "D=M\n" +
+            // Store it
+            "@THIS\n" +
+            "M=D\n"
+        );
+
+        // ARG = *(endFrame - 3)
+        writePushPop("C_PUSH", "temp", 0);
+        writePushPop("C_PUSH", "constant", 3);
+        writeArithmetic("sub");
+        writer.write(
+            // Get address
+            "@SP\n" +
+            "M=M-1\n" +
+            "A=M\n" +
+            "D=M\n" +
+            // Access value
+            "A=D\n" +
+            "D=M\n" +
+            // Store it
+            "@ARG\n" +
+            "M=D\n"
+        );
+
+        // LCL = *(endFrame - 4)
+        writePushPop("C_PUSH", "temp", 0);
+        writePushPop("C_PUSH", "constant", 4);
+        writeArithmetic("sub");
+        writer.write(
+            // Get address
+            "@SP\n" +
+            "M=M-1\n" +
+            "A=M\n" +
+            "D=M\n" +
+            // Access value
+            "A=D\n" +
+            "D=M\n" +
+            // Store it
+            "@LCL\n" +
+            "M=D\n"
+        );
+
+        // goto retAddr
+        writeGoto("R6");
     }
 
-    public void writeFunction() throws IOException {
-    
+    public void writeFunction(String functionName, int numLocals) throws IOException {
+        writeLabel(functionName);
+        for (int i = 0; i < numLocals; i++) {
+            writePushPop("C_PUSH", "constant", 0);
+        }
     }
 
     public void close() throws IOException {
