@@ -17,6 +17,15 @@ public class CodeWriter {
     // public void setFileName(String filename) {
     // }
 
+    public void initializeStackPointer()throws IOException {
+        writer.write(
+            "@256\n" +
+            "D=A\n" +
+            "@SP\n" +
+            "M=D\n"
+        );
+    }
+
     public void writeArithmetic(String command) throws IOException {
         // Access top value
         writer.write("@SP" + " // " + command + "\n");
@@ -226,10 +235,70 @@ public class CodeWriter {
         writer.write("D;JNE\n");
     }
 
-    public void writeCall() throws IOException {
-        
-    }
+    public void writeCall(String functionName, int nArgs) throws IOException {
 
+        // Generate label
+        int periodIndex = functionName.indexOf(".");
+        String className = functionName.substring(0, periodIndex);
+        String label = className + "$ret." + labelCount; 
+        labelCount++;
+
+        writer.write(
+            "@" + label + "\n" +
+            "D=A\n" +
+            "@SP\n" +
+            "A=M\n" +
+            "M=D\n" +
+            "@SP\n" +
+            "M=M+1\n"
+        );
+
+        writePushPop("C_PUSH", "local", 0);
+
+        // POINTER??
+        writePushPop("C_PUSH", "this", 0);
+        writePushPop("C_PUSH", "that", 0);
+
+        // ARG = SP - 5 - nArgs
+        writer.write(
+            // Push SP address to stack
+            "@SP\n" +
+            "D=M\n" +
+            "A=M\n" +
+            "M=D\n" +
+            "@SP\n" +
+            "M=M+1\n" +
+            ""
+        );
+        writePushPop("C_PUSH", "constant", 5);
+        writePushPop("C_PUSH", "constant", nArgs);
+        writeArithmetic("sub");
+        writeArithmetic("sub");
+
+        writer.write(
+            // Set result to ARG
+            "@SP\n" +
+            "A=M\n" +
+            "D=M\n" +
+            "@ARG\n" +
+            "M=D\n" +
+            "@SP\n" +
+            "M=M-1\n" +
+            ""
+        );
+
+        // LCL = SP
+        writer.write(
+            "@SP\n" +
+            "D=M\n" +
+            "@LCL\n" +
+            "M=D\n"
+        );
+
+        writeGoto(functionName);
+
+        writeLabel(label);
+    }
 
     public void writeReturn() throws IOException {
         // endFrame = LCL

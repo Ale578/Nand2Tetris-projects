@@ -19,6 +19,21 @@ public class Main {
             for (File file : f.listFiles()) {
                 files.add(file.getPath());
             }
+
+            // Outputs Sys.vm instructions first if it exists.
+            String directory = args[0];
+            if (directory.charAt(directory.length() - 1) != '/') {
+                directory = directory + '/';
+            }
+            if (files.contains(directory + "Sys.vm")) {
+                files.remove(directory + "Sys.vm");
+                files.add(0, directory + "Sys.vm");
+            }
+            
+        }
+
+        for (String file : files) {
+            System.out.println(file);
         }
 
         CodeWriter codeWriter = new CodeWriter("output.asm");
@@ -27,6 +42,9 @@ public class Main {
         for (String file : files) {
             try {
                 parser = new Parser(file);
+
+                codeWriter.initializeStackPointer();
+
                 while (parser.hasMoreCommands()) {
                     parser.advance();
                     String commandType = parser.commandType(parser.getCurrentCommand());
@@ -46,6 +64,8 @@ public class Main {
                         codeWriter.writeFunction(parser.arg1(), parser.arg2());
                     } else if (commandType.equals("C_RETURN")) {
                         codeWriter.writeReturn();
+                    } else if (commandType.equals("C_CALL")) {
+                        codeWriter.writeCall(parser.arg1(), parser.arg2());
                     } 
                 }
             } catch (IOException e) {
