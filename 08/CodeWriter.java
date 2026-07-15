@@ -17,14 +17,6 @@ public class CodeWriter {
     // public void setFileName(String filename) {
     // }
 
-    public void initializeStackPointer()throws IOException {
-        writer.write(
-            "@256\n" +
-            "D=A\n" +
-            "@SP\n" +
-            "M=D\n"
-        );
-    }
 
     public void writeArithmetic(String command) throws IOException {
         // Access top value
@@ -66,14 +58,14 @@ public class CodeWriter {
                 "@SP\n" +
                 "A=M\n" +
                 "M=0\n" +
-                "@SKIP" + labelCount + "\n" +
+                "@SKIP_" + labelCount + "\n" +
                 "0;JMP\n" +
                 "\n" +
                 "(TRUE_" + labelCount + ")\n" +
                 "@SP\n" +
                 "A=M\n" +
                 "M=-1\n" +
-                "(SKIP" + labelCount + ")\n"
+                "(SKIP_" + labelCount + ")\n"
             );
             labelCount++;
         } else if (command.equals("and")) {
@@ -103,24 +95,24 @@ public class CodeWriter {
         } else if (segment.equals("constant")) {
             asmSegment = String.valueOf(index);
         } 
-
+  
         if (command.equals("C_PUSH")) {
             if (segment.equals("constant")) {
                 // Get value
-                writer.write("@" + index + " // " + "push " + segment + " " + index + "\n");
+                writer.write("@" + index + " // " + "Push " + segment + " " + index + "\n");
                 writer.write("D=A\n");
             } else if (segment.equals("pointer")) {
                 if (index == 0) {
-                    writer.write("@THIS" + " // push " + segment + " " + index + "\n");
+                    writer.write("@THIS" + " // Push " + segment + " " + index + "\n");
                 } else if (index == 1) {
-                    writer.write("@THAT" + " // push " + segment + " " + index + "\n");
+                    writer.write("@THAT" + " // Push " + segment + " " + index + "\n");
                 }
                 writer.write("D=M\n");
 
             } else if (segment.equals("temp")) {
                 writer.write(
                     // Determine where to push from
-                    "@" + asmSegment + " // push " + segment + " " + index + "\n" +
+                    "@" + asmSegment + " // Push " + segment + " " + index + "\n" +
                     "D=A\n" +
                     "@" + index + "\n" +
                     "D=D+A\n" +
@@ -132,7 +124,7 @@ public class CodeWriter {
             } else {
                 writer.write(
                     // Determine where to push from
-                    "@" + asmSegment + " // push " + segment + " " + index + "\n" +
+                    "@" + asmSegment + " // Push " + segment + " " + index + "\n" +
                     "D=M\n" +
                     "@" + index + "\n" +
                     "D=D+A\n" +
@@ -154,7 +146,7 @@ public class CodeWriter {
             if (segment.equals("pointer")) {
                 writer.write(
                     // Get topmost value on the stack
-                    "@SP" + " // pop " + segment + " " + index + "\n" +
+                    "@SP" + " // Pop " + segment + " " + index + "\n" +
                     "M=M-1\n" +
                     "A=M\n" +
                     "D=M\n"
@@ -170,7 +162,7 @@ public class CodeWriter {
             } else if (segment.equals("temp")) {
                 writer.write(
                     // Determine where to pop to
-                    "@" + asmSegment + " // pop " + segment + " " + index + "\n" +
+                    "@" + asmSegment + " // Pop " + segment + " " + index + "\n" +
                     "D=A\n" +
                     "@" + index + "\n" +
                     "D=D+A\n" +
@@ -191,7 +183,7 @@ public class CodeWriter {
             } else {
                 writer.write(
                     // Determine where to pop to
-                    "@" + asmSegment + " // pop " + segment + " " + index + "\n" +
+                    "@" + asmSegment + " // Pop " + segment + " " + index + "\n" +
                     "D=M\n" +
                     "@" + index + "\n" +
                     "D=D+A\n" +
@@ -214,7 +206,12 @@ public class CodeWriter {
     }
 
     public void writeInit() throws IOException {
- 
+        writer.write(
+            "@256" + " // Initialize" + "\n" +
+            "D=A\n" +
+            "@SP\n" +
+            "M=D\n"
+        );
     }
 
     public void writeLabel(String label) throws IOException {
@@ -222,12 +219,12 @@ public class CodeWriter {
     }
 
     public void writeGoto(String label) throws IOException {
-        writer.write("@" + label + "\n");
+        writer.write("@" + label + " // Goto " + "\n");
         writer.write("0;JMP\n");
     }
 
     public void writeIf(String label) throws IOException {
-        writer.write("@SP\n");
+        writer.write("@SP"  + " // Gotoif " + label + "\n");
         writer.write("M=M-1\n");
         writer.write("A=M\n");
         writer.write("D=M\n");
@@ -244,7 +241,7 @@ public class CodeWriter {
         labelCount++;
 
         writer.write(
-            "@" + label + "\n" +
+            "@" + label + " // Call " + functionName + "\n" +
             "D=A\n" +
             "@SP\n" +
             "A=M\n" +
@@ -253,16 +250,54 @@ public class CodeWriter {
             "M=M+1\n"
         );
 
-        writePushPop("C_PUSH", "local", 0);
+        // Push caller's local address
+        writer.write(
+            "@LCL\n" +
+            "D=M\n" +
+            "@SP\n" +
+            "A=M\n" +
+            "M=D\n" +
+            "@SP\n" +
+            "M=M+1\n"
+        );
 
-        // POINTER??
-        writePushPop("C_PUSH", "this", 0);
-        writePushPop("C_PUSH", "that", 0);
+        // Push caller's argument address
+        writer.write(
+            "@ARG\n" +
+            "D=M\n" +
+            "@SP\n" +
+            "A=M\n" +
+            "M=D\n" +
+            "@SP\n" +
+            "M=M+1\n"
+        );
+
+        // Push caller's this address
+        writer.write(
+            "@THIS\n" +
+            "D=M\n" +
+            "@SP\n" +
+            "A=M\n" +
+            "M=D\n" +
+            "@SP\n" +
+            "M=M+1\n"
+        );
+
+        // Push caller's that address
+        writer.write(
+            "@THAT\n" +
+            "D=M\n" +
+            "@SP\n" +
+            "A=M\n" +
+            "M=D\n" +
+            "@SP\n" +
+            "M=M+1\n"
+        );
 
         // ARG = SP - 5 - nArgs
         writer.write(
             // Push SP address to stack
-            "@SP\n" +
+            "@SP\n" + //" // ARG = SP - 5 - nArgs\n" +
             "D=M\n" +
             "A=M\n" +
             "M=D\n" +
@@ -270,7 +305,7 @@ public class CodeWriter {
             "M=M+1\n" +
             ""
         );
-        writePushPop("C_PUSH", "constant", 5);
+        writePushPop("C_PUSH", "constant", 7);
         writePushPop("C_PUSH", "constant", nArgs);
         writeArithmetic("sub");
         writeArithmetic("sub");
@@ -278,7 +313,7 @@ public class CodeWriter {
         writer.write(
             // Set result to ARG
             "@SP\n" +
-            "A=M\n" +
+            "A=M-1\n" +
             "D=M\n" +
             "@ARG\n" +
             "M=D\n" +
@@ -299,11 +334,11 @@ public class CodeWriter {
 
         writeLabel(label);
     }
-
+ 
     public void writeReturn() throws IOException {
         // endFrame = LCL
         writer.write(
-            "@LCL\n" +
+            "@LCL"  + " // Return" + "\n" +
             "D=M\n" +
             "@R5\n" +
             "M=D\n"
@@ -328,7 +363,6 @@ public class CodeWriter {
             "M=D\n"
         );
 
-        // *ARG = pop()
         writePushPop("C_POP", "argument", 0);
 
         // SP = ARG + 1
@@ -401,6 +435,7 @@ public class CodeWriter {
             // Get address
             "@SP\n" +
             "M=M-1\n" +
+
             "A=M\n" +
             "D=M\n" +
             // Access value
@@ -412,7 +447,12 @@ public class CodeWriter {
         );
 
         // goto retAddr
-        writeGoto("R6");
+        writer.write(
+            "@R6\n" +
+            "A=M\n" +
+            "0;JMP\n"
+        );
+
     }
 
     public void writeFunction(String functionName, int numLocals) throws IOException {

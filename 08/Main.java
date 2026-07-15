@@ -32,18 +32,19 @@ public class Main {
             
         }
 
-        for (String file : files) {
-            System.out.println(file);
-        }
-
         CodeWriter codeWriter = new CodeWriter("output.asm");
 
         Parser parser;
+
+        try {
+            codeWriter.writeInit();
+        } catch (IOException e) {
+                System.err.println("Unable to initialize");
+        }
+
         for (String file : files) {
             try {
                 parser = new Parser(file);
-
-                codeWriter.initializeStackPointer();
 
                 while (parser.hasMoreCommands()) {
                     parser.advance();
