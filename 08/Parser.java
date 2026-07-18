@@ -100,7 +100,7 @@ public class Parser {
         if (commandType(currentCommand).equals("C_ARITHMETIC")) {
             return currentCommand;
             
-        } else  { //(commandType(currentCommand).equals("C_PUSH") || commandType(currentCommand).equals("C_POP")) {
+        } else  { // (commandType(currentCommand).equals("C_PUSH") || commandType(currentCommand).equals("C_POP")) {
             int firstSpaceIndex = currentCommand.indexOf(" ");
             String firstArg = currentCommand.substring(firstSpaceIndex + 1);
             int secondSpaceIndex = firstArg.indexOf(" ");

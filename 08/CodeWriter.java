@@ -6,6 +6,8 @@ public class CodeWriter {
     BufferedWriter writer;
     static int labelCount = 0;
 
+    static String fileName;
+
     CodeWriter(String outputFile) {
         try {
             writer = new BufferedWriter(new FileWriter(outputFile));
@@ -14,9 +16,11 @@ public class CodeWriter {
         }
     }
 
-    // public void setFileName(String filename) {
-    // }
-
+     public void setFileName(String file) {
+        int periodIndex = file.indexOf(".");
+        int slashIndex = file.indexOf("/");
+        fileName = file.substring(slashIndex + 1, periodIndex);
+     }
 
     public void writeArithmetic(String command) throws IOException {
         // Access top value
@@ -94,7 +98,7 @@ public class CodeWriter {
             asmSegment = "R5";
         } else if (segment.equals("constant")) {
             asmSegment = String.valueOf(index);
-        } 
+        }
   
         if (command.equals("C_PUSH")) {
             if (segment.equals("constant")) {
@@ -121,6 +125,13 @@ public class CodeWriter {
                     "A=D\n" +
                     "D=M\n"
                 );
+            } else if (segment.equals("static")) {
+                writer.write(
+                    "@" + fileName + "." + index + "\n" +
+                    "D=M\n" +
+                    ""
+                );
+            
             } else {
                 writer.write(
                     // Determine where to push from
@@ -180,6 +191,20 @@ public class CodeWriter {
                     "A=M\n" +
                     "M=D\n"
                 ); 
+            } else if (segment.equals("static")) {
+                writer.write(
+                    // Get topmost value on the stack
+                    "@SP\n" +
+                    "M=M-1\n" +
+                    "A=M\n" +
+                    "D=M\n" +
+
+                    // Pop to segment
+                    "@" + fileName + "." + index + "\n" +
+                    "M=D\n" +
+                    ""
+                );
+            
             } else {
                 writer.write(
                     // Determine where to pop to
@@ -296,30 +321,16 @@ public class CodeWriter {
 
         // ARG = SP - 5 - nArgs
         writer.write(
-            // Push SP address to stack
-            "@SP\n" + //" // ARG = SP - 5 - nArgs\n" +
-            "D=M\n" +
-            "A=M\n" +
-            "M=D\n" +
             "@SP\n" +
-            "M=M+1\n" +
-            ""
-        );
-        writePushPop("C_PUSH", "constant", 7);
-        writePushPop("C_PUSH", "constant", nArgs);
-        writeArithmetic("sub");
-        writeArithmetic("sub");
+            "D=M\n" +
+            "@5\n" +
+            "D=D-A\n" +
+            "@" + nArgs + "\n" +
+            "D=D-A\n" +
 
-        writer.write(
             // Set result to ARG
-            "@SP\n" +
-            "A=M-1\n" +
-            "D=M\n" +
             "@ARG\n" +
-            "M=D\n" +
-            "@SP\n" +
-            "M=M-1\n" +
-            ""
+            "M=D\n"
         );
 
         // LCL = SP
@@ -334,7 +345,7 @@ public class CodeWriter {
 
         writeLabel(label);
     }
- 
+
     public void writeReturn() throws IOException {
         // endFrame = LCL
         writer.write(
@@ -345,20 +356,13 @@ public class CodeWriter {
         );
 
         // retAddr = *(endFrame - 5)
-        writePushPop("C_PUSH", "temp", 0); // temp is R5
-        writePushPop("C_PUSH", "constant", 5);
-        writeArithmetic("sub");
         writer.write(
-            // Get address
-            "@SP\n" +
-            "M=M-1\n" +
-            "A=M\n" +
+            "@R5\n" +
             "D=M\n" +
-            // Access value
+            "@5\n" +
+            "D=D-A\n" +
             "A=D\n" +
             "D=M\n" +
-
-            // Store it
             "@R6\n" +
             "M=D\n"
         );
@@ -374,74 +378,49 @@ public class CodeWriter {
         );
 
         // THAT = *(endFrame - 1)
-        writePushPop("C_PUSH", "temp", 0);
-        writePushPop("C_PUSH", "constant", 1);
-        writeArithmetic("sub");
         writer.write(
-            // Get address
-            "@SP\n" +
-            "M=M-1\n" +
-            "A=M\n" +
+            "@R5\n" +
             "D=M\n" +
-            // Access value
+            "@1\n" +
+            "D=D-A\n" +
             "A=D\n" +
             "D=M\n" +
-            // Store it
             "@THAT\n" +
             "M=D\n"
         );
 
         // THIS = *(endFrame - 2)
-        writePushPop("C_PUSH", "temp", 0);
-        writePushPop("C_PUSH", "constant", 2);
-        writeArithmetic("sub");
         writer.write(
-            // Get address
-            "@SP\n" +
-            "M=M-1\n" +
-            "A=M\n" +
+            "@R5\n" +
             "D=M\n" +
-            // Access value
+            "@2\n" +
+            "D=D-A\n" +
             "A=D\n" +
             "D=M\n" +
-            // Store it
             "@THIS\n" +
             "M=D\n"
         );
 
         // ARG = *(endFrame - 3)
-        writePushPop("C_PUSH", "temp", 0);
-        writePushPop("C_PUSH", "constant", 3);
-        writeArithmetic("sub");
         writer.write(
-            // Get address
-            "@SP\n" +
-            "M=M-1\n" +
-            "A=M\n" +
+            "@R5\n" +
             "D=M\n" +
-            // Access value
+            "@3\n" +
+            "D=D-A\n" +
             "A=D\n" +
             "D=M\n" +
-            // Store it
             "@ARG\n" +
             "M=D\n"
         );
 
         // LCL = *(endFrame - 4)
-        writePushPop("C_PUSH", "temp", 0);
-        writePushPop("C_PUSH", "constant", 4);
-        writeArithmetic("sub");
         writer.write(
-            // Get address
-            "@SP\n" +
-            "M=M-1\n" +
-
-            "A=M\n" +
+            "@R5\n" +
             "D=M\n" +
-            // Access value
+            "@4\n" +
+            "D=D-A\n" +
             "A=D\n" +
             "D=M\n" +
-            // Store it
             "@LCL\n" +
             "M=D\n"
         );
@@ -466,3 +445,4 @@ public class CodeWriter {
         writer.close();
     }
 }
+

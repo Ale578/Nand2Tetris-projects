@@ -43,6 +43,7 @@ public class Main {
         }
 
         for (String file : files) {
+            codeWriter.setFileName(file);
             try {
                 parser = new Parser(file);
 
