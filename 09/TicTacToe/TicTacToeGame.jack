@@ -1,0 +1,184 @@
+class TicTacToeGame {
+
+        field Array gameState;
+        field int numPlays;
+        field int playerTurn;
+        // field Board board;
+    
+    constructor TicTacToeGame new() {
+        let gameState = Array.new(9);
+        let numPlays = 0;
+        let playerTurn = 1;
+        // let board = Board.new();
+        return this;
+    }
+
+    method void dispose() {
+        // do board.dispose();
+        // do Memory.deAlloc(this);
+        return;
+    }
+
+    method void run() {
+
+        var char input;
+
+        // do board.draw();
+
+        do Output.printString("P1, it is now your turn!");
+
+        while (numPlays < 9) {
+
+            let input = Keyboard.keyPressed();
+
+            if (isValid(input)) {
+                do Screen.clearScreen();
+                
+                do updateGameState(input);
+
+                if (playerTurn = 1) {
+                    // do Board.drawCross(input);
+
+                } else {
+                    // do Board.drawNaught(input);
+                }
+
+                if (isWinner()) {
+                        do Output.printString("P");
+                        do Output.printInt(playerTurn);
+                        do Output.printString(" is the winner!");
+                        return;
+                }
+
+                let numPlays = numPlays + 1;
+                do changeTurn();
+
+                do Output.printString("P");
+                do Output.printInt(playerTurn);
+                do Output.printString(", it is now your turn!");
+                do Sys.wait(100);
+
+            }
+        }
+
+        do Output.printString("It's a draw!");
+        return;
+    }
+
+    method boolean isValid(char input) {
+        if ((input = 114) & ~(gameState[0] = 1) & ~(gameState[0] = 2)) { // r
+            return true;
+        } 
+        if ((input = 116) & ~(gameState[1] = 1) & ~(gameState[1] = 2)) { // t
+            return true;
+        }
+        if ((input = 121) & ~(gameState[2] = 1) & ~(gameState[2] = 2)) { // y
+            return true;
+        }
+        if ((input = 102) & ~(gameState[3] = 1) & ~(gameState[3] = 2)) { // f
+            return true;
+        }
+        if ((input = 103) & ~(gameState[4] = 1) & ~(gameState[4] = 2)) { // g
+            return true;
+        }
+        if ((input = 104) & ~(gameState[5] = 1) & ~(gameState[5] = 2)) { // h
+            return true;
+        }
+        if ((input = 118) & ~(gameState[6] = 1) & ~(gameState[6] = 2)) { // v
+            return true;
+        }
+        if ((input = 98) & ~(gameState[7] = 1) & ~(gameState[7] = 2)) { // b
+            return true;
+        }
+        if ((input = 110) & ~(gameState[8] = 1) & ~(gameState[8] = 2)) { // n
+            return true;
+        }
+        
+        return false;
+    }
+
+     method void updateGameState(char input) {
+        if (input = 114) { // r
+            let gameState[0] = playerTurn;
+            return;
+        } 
+        if (input = 116) { // t
+            let gameState[1] = playerTurn;
+            return;
+        }
+        if (input = 121) { // y
+            let gameState[2] = playerTurn;
+            return;
+        }
+        if (input = 102) { // f
+            let gameState[3] = playerTurn;
+            return;
+        }
+        if (input = 103) { // g
+            let gameState[4] = playerTurn;
+            return;
+        }
+        if (input = 104) { // h
+            let gameState[5] = playerTurn;
+            return;
+        }
+        if (input = 118) { // v
+            let gameState[6] = playerTurn;
+            return;
+        }
+        if (input = 98) { // b
+            let gameState[7] = playerTurn;
+            return;
+        }
+        if (input = 110) { // n
+            let gameState[8] = playerTurn;
+            return;
+        }
+
+        return false;
+    }
+
+    method boolean isWinner() {
+        // row checks
+        if ((gameState[0] = playerTurn) & (gameState[1] = playerTurn) & (gameState[2] = playerTurn)) {
+            return true;
+        }
+        if ((gameState[3] = playerTurn) & (gameState[4] = playerTurn) & (gameState[5] = playerTurn)) {
+            return true;
+        }
+        if ((gameState[6] = playerTurn) & (gameState[7] = playerTurn) & (gameState[8] = playerTurn)) {
+            return true;
+        }
+
+        //column checks
+        if ((gameState[0] = playerTurn) & (gameState[3] = playerTurn) & (gameState[6] = playerTurn)) {
+            return true;
+        }
+        if ((gameState[1] = playerTurn) & (gameState[4] = playerTurn) & (gameState[7] = playerTurn)) {
+            return true;
+        }
+        if ((gameState[2] = playerTurn) & (gameState[5] = playerTurn) & (gameState[8] = playerTurn)) {
+            return true;
+        }
+
+        // diagonal checks
+        if ((gameState[0] = playerTurn) & (gameState[4] = playerTurn) & (gameState[8] = playerTurn)) {
+            return true;
+        }
+        if ((gameState[6] = playerTurn) & (gameState[4] = playerTurn) & (gameState[2] = playerTurn)) {
+            return true;
+        }
+
+        return false;
+    }
+
+    method void changeTurn() {
+        if (playerTurn = 1) {
+            let playerTurn = 2;
+        } else {
+            let playerTurn = 1;
+        }
+        return;
+    }
+
+}
