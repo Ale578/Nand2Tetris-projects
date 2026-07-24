@@ -3,19 +3,19 @@ class TicTacToeGame {
         field Array gameState;
         field int numPlays;
         field int playerTurn;
-        // field Board board;
+        field Board board;
     
     constructor TicTacToeGame new() {
         let gameState = Array.new(9);
         let numPlays = 0;
         let playerTurn = 1;
-        // let board = Board.new();
+        let board = Board.new();
         return this;
     }
 
     method void dispose() {
-        // do board.dispose();
-        // do Memory.deAlloc(this);
+        do board.dispose();
+        do Memory.deAlloc(this);
         return;
     }
 
@@ -23,8 +23,11 @@ class TicTacToeGame {
 
         var char input;
 
-        // do board.draw();
+        // player select
 
+        do board.drawBoard();
+        
+        do Output.moveCursor(3, 20);
         do Output.printString("P1, it is now your turn!");
 
         while (numPlays < 9) {
@@ -32,18 +35,19 @@ class TicTacToeGame {
             let input = Keyboard.keyPressed();
 
             if (isValid(input)) {
-                do Screen.clearScreen();
                 
                 do updateGameState(input);
 
                 if (playerTurn = 1) {
-                    // do Board.drawCross(input);
+                    do board.drawCross(input);
 
                 } else {
-                    // do Board.drawNaught(input);
+                    do board.drawNaught(input);
                 }
 
                 if (isWinner()) {
+                        do clearText();
+                        do Output.moveCursor(3, 20);
                         do Output.printString("P");
                         do Output.printInt(playerTurn);
                         do Output.printString(" is the winner!");
@@ -53,6 +57,8 @@ class TicTacToeGame {
                 let numPlays = numPlays + 1;
                 do changeTurn();
 
+                do clearText();
+                do Output.moveCursor(3, 20);
                 do Output.printString("P");
                 do Output.printInt(playerTurn);
                 do Output.printString(", it is now your turn!");
@@ -60,7 +66,8 @@ class TicTacToeGame {
 
             }
         }
-
+        do clearText();
+        do Output.moveCursor(3, 20);
         do Output.printString("It's a draw!");
         return;
     }
@@ -178,6 +185,13 @@ class TicTacToeGame {
         } else {
             let playerTurn = 1;
         }
+        return;
+    }
+
+    method void clearText() {
+        do Screen.setColor(false);
+        do Screen.drawRectangle(0, 0, 512, 77);
+        do Screen.setColor(true);
         return;
     }
 

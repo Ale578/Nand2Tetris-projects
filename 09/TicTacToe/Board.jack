@@ -3,19 +3,22 @@ class Board {
         return this;
     }
 
-    method void drawBoard() {
-        // do Screen.drawLine(0, 0, 512, 256);
+    method void dispose() {
+        do Memory.deAlloc(this);
+        return;
+    }
 
+    method void drawBoard() {
         var int shift;
         let shift = 25;
 
         // Vertical lines
-        do Screen.drawLine(231, 203 + shift, 231, 53 + shift);
-        do Screen.drawLine(281, 203 + shift, 281, 53 + shift);
+        do Screen.drawLine(231, 228, 231, 78);
+        do Screen.drawLine(281, 228, 281, 78);
 
         // Horizontal lines
-        do Screen.drawLine(181, 103 + shift, 331, 103 + shift);
-        do Screen.drawLine(181, 153 + shift, 331, 153 + shift);
+        do Screen.drawLine(181, 128, 331, 128);
+        do Screen.drawLine(181, 178, 331, 178);
 
         // Print letter indicators
         do Output.moveCursor(9, 26);
@@ -44,16 +47,78 @@ class Board {
 
         do Output.moveCursor(18, 38);
         do Output.printString("n");
-
         return;
-
     }
 
-    //drawNaught(char)
+    method void drawNaught(char space) {
+        var Array coordinates;
+        let coordinates = determineSpaceCoordinates(space);
 
-    drawCross(char)
+        do Screen.drawCircle(coordinates[0], coordinates[1], 14);
+        do Screen.setColor(false);
+        do Screen.drawCircle(coordinates[0], coordinates[1], 13);
+        do Screen.setColor(true);
+        return;
+    }
 
-        // determineCoordinates();
+    method void drawCross(char space) {
+        var Array coordinates;
+        let coordinates = determineSpaceCoordinates(space);
+
+        do Screen.setColor(false);
+        do Screen.drawCircle(coordinates[0], coordinates[1], 13);
+        do Screen.setColor(true);
+
+
+        do Screen.drawLine(coordinates[0] - 12, coordinates[1] - 12, coordinates[0] + 12, coordinates[1] + 12);
+        do Screen.drawLine(coordinates[0] - 12, coordinates[1] + 12, coordinates[0] + 12, coordinates[1] - 12);
+        return;
+    }
+
+    method Array determineSpaceCoordinates(char space) {
+
+        var Array coordinates;
+        let coordinates = Array.new(2);
+
+        if (space = 114) { // r
+            let coordinates[0] = 206;
+            let coordinates[1] = 103;
+        } 
+        if (space = 116) { // t
+            let coordinates[0] = 256;
+            let coordinates[1] = 103;
+        }
+        if (space = 121) { // y
+            let coordinates[0] = 306;
+            let coordinates[1] = 103;
+        }
+        if (space = 102) { // f
+            let coordinates[0] = 206;
+            let coordinates[1] = 153;
+        }
+        if (space = 103) { // g
+            let coordinates[0] = 256;
+            let coordinates[1] = 153;
+        }
+        if (space = 104) { // h
+            let coordinates[0] = 306;
+            let coordinates[1] = 153;
+        }
+        if (space = 118) { // v
+            let coordinates[0] = 206;
+            let coordinates[1] = 203;
+        }
+        if (space = 98) { // b
+            let coordinates[0] = 256;
+            let coordinates[1] = 203;
+        }
+        if (space = 110) { // n
+            let coordinates[0] = 306;
+            let coordinates[1] = 203;
+        }
+
+        return coordinates;
+    }
 
     // Draw line to show winner?
 }
