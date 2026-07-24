@@ -23,7 +23,7 @@ class TicTacToeGame {
 
         var char input;
 
-        // player select
+        // player select?
 
         do board.drawBoard();
         
@@ -47,7 +47,7 @@ class TicTacToeGame {
 
                 if (isWinner()) {
                         do clearText();
-                        do Output.moveCursor(3, 20);
+                        do Output.moveCursor(3, 23);
                         do Output.printString("P");
                         do Output.printInt(playerTurn);
                         do Output.printString(" is the winner!");
@@ -67,7 +67,7 @@ class TicTacToeGame {
             }
         }
         do clearText();
-        do Output.moveCursor(3, 20);
+        do Output.moveCursor(3, 26);
         do Output.printString("It's a draw!");
         return;
     }
