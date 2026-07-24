@@ -17,16 +17,41 @@ class Board {
         do Screen.drawLine(181, 103 + shift, 331, 103 + shift);
         do Screen.drawLine(181, 153 + shift, 331, 153 + shift);
 
-        // Draw letters so players know what they are selecting
-        
+        // Print letter indicators
+        do Output.moveCursor(9, 26);
+        do Output.printString("r");
+
+        do Output.moveCursor(9, 32);
+        do Output.printString("t");
+
+        do Output.moveCursor(9, 38);
+        do Output.printString("y");
+
+        do Output.moveCursor(14, 26);
+        do Output.printString("f");
+
+        do Output.moveCursor(14, 32);
+        do Output.printString("g");
+
+        do Output.moveCursor(14, 38);
+        do Output.printString("h");
+
+        do Output.moveCursor(18, 26);
+        do Output.printString("v");
+
+        do Output.moveCursor(18, 32);
+        do Output.printString("b");
+
+        do Output.moveCursor(18, 38);
+        do Output.printString("n");
 
         return;
 
     }
 
-    // drawNaught(char)
+    //drawNaught(char)
 
-    // drawCross(char)
+    drawCross(char)
 
         // determineCoordinates();
 
