@@ -50,10 +50,12 @@ public class JackTokenizer {
         currentToken += firstChar;
         nextChar = reader.read();
 
-        if (tokenType(String.valueOf(firstChar)) == "SYMBOL") {
+        // Handles symbols
+        if (tokenType() == "SYMBOL") {
             return;
         }
-
+        
+        // Handles numbers
         if (Character.isDigit(firstChar)) {
             while (Character.isDigit((char) nextChar)) {
                 currentToken += (char) nextChar;
@@ -62,6 +64,7 @@ public class JackTokenizer {
             return;
         }
 
+        // Handles strings
         if (firstChar == '\"') {
             while (nextChar != 34) { // end quote
                 currentToken += (char) nextChar;
@@ -72,6 +75,7 @@ public class JackTokenizer {
             return;
         }
         
+        // Handles keywords and identifiers
         if (Character.isLetter(firstChar) || firstChar == '_') {
             while (Character.isLetterOrDigit((char) nextChar) || (char) nextChar == '_') {
                 currentToken += (char) nextChar;
@@ -81,34 +85,51 @@ public class JackTokenizer {
         }
     }
 
-    public String getCurrentToken() {
-        return currentToken;
-    }
-
-    public String tokenType(String token) {
-        if (SYMBOLS.indexOf(token) != -1) {
+    public String tokenType() {
+        if (SYMBOLS.indexOf(currentToken) != -1) {
             return "SYMBOL";
         }
 
-        if (token.matches("^\\d+$")) {
-            int number = Integer.parseInt(token);
+        if (currentToken.matches("^\\d+$")) {
+            int number = Integer.parseInt(currentToken);
             if (0 <= number && number <= 32767) {
                 return "INT_CONST";
             }
         }
 
-        if (token.matches("^\".*\"$")) {
+        if (currentToken.matches("^\".*\"$")) {
             return "STRING_CONST";
         }
 
-        if (KEYWORDS.contains(token)) {
+        if (KEYWORDS.contains(currentToken)) {
             return "KEYWORD";
         }
 
-        if (token.matches("^[a-zA-Z_]([a-zA-Z\\d]|_)*")) {
+        if (currentToken.matches("^[a-zA-Z_]([a-zA-Z\\d]|_)*")) {
             return "IDENTIFIER";
         }
 
         return "idk";
     }
+
+    public String keyWord() {
+        return currentToken.toUpperCase();
+    }
+
+    public char symbol() {
+        return currentToken.charAt(0);
+    }
+
+    public String identifier() {
+        return currentToken;
+    }
+
+    public int intVal() {
+        return Integer.parseInt(currentToken);
+    }
+
+    public String stringVal() {
+        return currentToken.substring(1, currentToken.length() - 1);
+    }
+
 }
