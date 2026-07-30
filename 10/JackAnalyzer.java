@@ -23,7 +23,7 @@ public class JackAnalyzer {
         
         try {
             tokenizer = new JackTokenizer(f);
-            writer = new BufferedWriter(new FileWriter("output.xml"));
+            writer = new BufferedWriter(new FileWriter("../../tools/output.xml"));
 
             writer.write("<tokens>");
             writer.newLine();

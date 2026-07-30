@@ -1,11 +1,7 @@
-import java.io.BufferedReader;
+import java.io.PushbackReader;
 import java.io.FileReader;
 import java.io.IOException;
-import java.io.PushbackReader;
-import java.nio.charset.Charset;
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.nio.file.Paths;
+
 
 /*
 Breaks down input file into tokens and determines their types according to the Jack grammar, ignoring comments.
@@ -17,8 +13,6 @@ public class JackTokenizer {
     private static final String SYMBOLS = "{}()[].,;+-*/&|<>=~";
 
     public JackTokenizer(String file) throws IOException {
-        Charset charset = Charset.forName("US-ASCII");
-        Path path = Paths.get(file);
         reader = new PushbackReader(new FileReader(file), 2);
         nextChar = reader.read();
     }
@@ -30,7 +24,7 @@ public class JackTokenizer {
     public boolean hasMoreTokens() throws IOException {
         while (nextChar != -1) { // stop when end of file
             
-            skipComments();
+            handleComments();
 
             if (nextChar != 32 && nextChar != 10) { // skip spaces and new lines
                 return true;
@@ -40,8 +34,35 @@ public class JackTokenizer {
         return false;
     }
 
-    private void skipComments() {
-        if (nextChar == 47) {
+    private void handleComments() throws IOException {
+        if (nextChar == 47) { // first forward slash
+            int previousChar = nextChar;
+            nextChar = reader.read();
+
+            // Handle single-line comment: //
+            if (nextChar == 47) { // second forward slash
+                while (nextChar != -1 && nextChar != 10 ) { // line break
+                    nextChar = reader.read();
+                }
+                return;
+            }
+
+            // Handle multi-line comment: /* */
+            if (nextChar == 42) { // opening asterisk
+                while (nextChar != -1) { 
+                    nextChar = reader.read();
+                    if (nextChar == 42) { // asterisk 
+                        nextChar = reader.read();
+                        if (nextChar == 47) { // closing forward slash
+                            nextChar = reader.read();
+                            return;
+                        }
+                    }
+                }
+            }
+
+            reader.unread(nextChar);
+            nextChar = previousChar;
             return;
         }
     }
