@@ -1,5 +1,7 @@
 import java.io.BufferedReader;
+import java.io.FileReader;
 import java.io.IOException;
+import java.io.PushbackReader;
 import java.nio.charset.Charset;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -9,7 +11,7 @@ import java.nio.file.Paths;
 Breaks down input file into tokens and determines their types according to the Jack grammar, ignoring comments.
  */
 public class JackTokenizer {
-    private BufferedReader reader;
+    private PushbackReader reader;
     private int nextChar;
     private String currentToken;
     private static final String SYMBOLS = "{}()[].,;+-*/&|<>=~";
@@ -17,7 +19,7 @@ public class JackTokenizer {
     public JackTokenizer(String file) throws IOException {
         Charset charset = Charset.forName("US-ASCII");
         Path path = Paths.get(file);
-        reader = Files.newBufferedReader(path, charset);
+        reader = new PushbackReader(new FileReader(file), 2);
         nextChar = reader.read();
     }
 
@@ -26,13 +28,22 @@ public class JackTokenizer {
      * Also ignores comments.
      */
     public boolean hasMoreTokens() throws IOException {
-        while (nextChar != -1) { // null
+        while (nextChar != -1) { // stop when end of file
+            
+            skipComments();
+
             if (nextChar != 32 && nextChar != 10) { // skip spaces and new lines
                 return true;
             }
             nextChar = reader.read();
         }
         return false;
+    }
+
+    private void skipComments() {
+        if (nextChar == 47) {
+            return;
+        }
     }
 
     /** Builds the current token from the input stream based on the type of token.*/
@@ -94,18 +105,18 @@ public class JackTokenizer {
             return TokenType.STRING_CONST;
         }
 
-        if (currentToken.matches("^[a-zA-Z_]([a-zA-Z\\d]|_)*")) {
-            return TokenType.IDENTIFIER;
-        }
-
         try {
         KeyWord.valueOf(currentToken.toUpperCase());
             return TokenType.KEYWORD;
 
-        } catch (IllegalArgumentException e) {
-            return TokenType.idk;
-        
+        } catch (IllegalArgumentException e) {}
+
+
+        if (currentToken.matches("^[a-zA-Z_]([a-zA-Z\\d]|_)*")) {
+            return TokenType.IDENTIFIER;
         }
+
+        return TokenType.idk;
     }
 
     public String keyWord() {
