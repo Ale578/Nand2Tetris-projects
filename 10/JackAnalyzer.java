@@ -5,7 +5,7 @@ import java.io.File;
 import java.io.BufferedWriter;
 import java.io.FileWriter;
 
-/*
+/**
 Orchestrates JackTokenizer and CompilationEngine to output an xml parse tree from the input files, as specified by the Jack grammar.
 */
 public class JackAnalyzer {
@@ -32,7 +32,7 @@ public class JackAnalyzer {
 
                 tokenizer.advance();
 
-                String tokenType = tokenizer.tokenType();
+                String tokenType = tokenizer.tokenType().name();
 
                 if (tokenType.equals("KEYWORD")) {
                     writer.write("<" + tokenType.toLowerCase() + "> ");
