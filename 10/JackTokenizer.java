@@ -4,7 +4,6 @@ import java.nio.charset.Charset;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
-import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.HashSet;
 import java.util.Set;
@@ -106,7 +105,9 @@ public class JackTokenizer {
             return "KEYWORD";
         }
 
-        
+        if (token.matches("^[a-zA-Z_]([a-zA-Z\\d]|_)*")) {
+            return "IDENTIFIER";
+        }
 
         return "idk";
     }
