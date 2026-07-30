@@ -37,7 +37,7 @@ public class JackTokenizer {
     /*Makes tokenizer move ahead until it finds a valid token, sets it as the current token and returns true or there are no more chars to read and returns false.*/
     public boolean hasMoreTokens() throws IOException {
         while (nextChar != -1) { // null
-            if (nextChar != 32) { // space
+            if (nextChar != 32 && nextChar != 10) { // skip spaces and new lines
                 return true;
             }
             nextChar = reader.read();
