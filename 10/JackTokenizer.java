@@ -1,0 +1,71 @@
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.nio.charset.Charset;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+
+/*
+Breaks down input file into tokens and determines their types according to the Jack grammar, ignoring comments.
+ */
+public class JackTokenizer {
+    private BufferedReader reader;
+    private int nextChar;
+    private String currentToken;
+    private static final String SYMBOLS = "{}()[].,;+-*/&|<>=~";
+
+    public JackTokenizer(String file) throws IOException {
+        Charset charset = Charset.forName("US-ASCII");
+        Path path = Paths.get(file);
+        reader = Files.newBufferedReader(path, charset);
+        nextChar = reader.read();
+    }
+
+    /*Makes tokenizer move ahead until it finds a valid token, sets it as the current token and returns true or there are no more chars to read and returns false.*/
+    public boolean hasMoreTokens() throws IOException {
+        while (nextChar != -1) { // null
+            if (nextChar != 32) { // space
+                return true;
+            }
+            nextChar = reader.read();
+        }
+        return false;
+    }
+
+    public void advance() throws IOException {
+        currentToken = "";
+        char firstChar = (char) nextChar;
+        currentToken += firstChar;
+        nextChar = reader.read();
+
+        if (tokenType(String.valueOf(firstChar)) == "SYMBOL") {
+            return;
+        }
+
+        // if (Character.isDigit(firstChar)) {
+        //     while (Character.isDigit((char) nextChar)) {
+        //         currentToken += firstChar;
+        //         nextChar = reader.read();
+        //     }
+        //     return;
+        // }
+        
+
+
+
+        //currentToken = String.valueOf((char) nextChar);
+        // nextChar = reader.read();
+    }
+
+    public String getCurrentToken() {
+        return currentToken;
+    }
+
+    public String tokenType(String token) {
+        if (SYMBOLS.indexOf(token) != -1) {
+            return "SYMBOL";
+        }
+
+        return "idk";
+    }
+}
