@@ -42,19 +42,13 @@ public class JackTokenizer {
             return;
         }
 
-        // if (Character.isDigit(firstChar)) {
-        //     while (Character.isDigit((char) nextChar)) {
-        //         currentToken += firstChar;
-        //         nextChar = reader.read();
-        //     }
-        //     return;
-        // }
-        
-
-
-
-        //currentToken = String.valueOf((char) nextChar);
-        // nextChar = reader.read();
+        if (Character.isDigit(firstChar)) {
+            while (Character.isDigit((char) nextChar)) {
+                currentToken += (char) nextChar;
+                nextChar = reader.read();
+            }
+            return;
+        }
     }
 
     public String getCurrentToken() {
@@ -65,6 +59,15 @@ public class JackTokenizer {
         if (SYMBOLS.indexOf(token) != -1) {
             return "SYMBOL";
         }
+
+        if (token.matches("\\d+")) {
+            int number = Integer.parseInt(token);
+            if (0 <= number && number <= 32767) {
+                return "INT_CONST";
+            }
+        }
+
+
 
         return "idk";
     }
