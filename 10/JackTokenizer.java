@@ -4,6 +4,10 @@ import java.nio.charset.Charset;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.Set;
 
 /*
 Breaks down input file into tokens and determines their types according to the Jack grammar, ignoring comments.
@@ -13,6 +17,15 @@ public class JackTokenizer {
     private int nextChar;
     private String currentToken;
     private static final String SYMBOLS = "{}()[].,;+-*/&|<>=~";
+    private static final Set<String> KEYWORDS = new HashSet<>(Arrays.asList(
+        "class", "method", "function",
+        "constructor", "int",
+        "boolean", "char", "void",
+        "var", "static", "field", "let",
+        "do", "if", "else", "while",
+        "return", "true", "false",
+        "null", "this"
+    ));
 
     public JackTokenizer(String file) throws IOException {
         Charset charset = Charset.forName("US-ASCII");
@@ -49,6 +62,24 @@ public class JackTokenizer {
             }
             return;
         }
+
+        if (firstChar == '\"') {
+            while (nextChar != 34) { // end quote
+                currentToken += (char) nextChar;
+                nextChar = reader.read();
+            }
+            currentToken += (char) nextChar;
+            nextChar = reader.read();
+            return;
+        }
+        
+        if (Character.isLetter(firstChar) || firstChar == '_') {
+            while (Character.isLetterOrDigit((char) nextChar) || (char) nextChar == '_') {
+                currentToken += (char) nextChar;
+                nextChar = reader.read();
+            }
+            return;
+        }
     }
 
     public String getCurrentToken() {
@@ -60,14 +91,22 @@ public class JackTokenizer {
             return "SYMBOL";
         }
 
-        if (token.matches("\\d+")) {
+        if (token.matches("^\\d+$")) {
             int number = Integer.parseInt(token);
             if (0 <= number && number <= 32767) {
                 return "INT_CONST";
             }
         }
 
+        if (token.matches("^\".*\"$")) {
+            return "STRING_CONST";
+        }
 
+        if (KEYWORDS.contains(token)) {
+            return "KEYWORD";
+        }
+
+        
 
         return "idk";
     }
