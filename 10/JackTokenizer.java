@@ -140,8 +140,8 @@ public class JackTokenizer {
         return TokenType.idk;
     }
 
-    public String keyWord() {
-        return currentToken.toUpperCase();
+    public KeyWord keyWord() {
+        return KeyWord.valueOf(currentToken.toUpperCase());
     }
 
     public char symbol() {

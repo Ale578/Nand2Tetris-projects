@@ -1,12 +1,10 @@
-import java.io.IOException;
-import java.util.ArrayList;
-import java.io.File;
-
 import java.io.BufferedWriter;
 import java.io.FileWriter;
+import java.io.IOException;
+
 
 /**
-Orchestrates JackTokenizer and CompilationEngine to output an xml parse tree from the input files, as specified by the Jack grammar.
+Orchestrates JackTokenizer and CompilationEngine to output xml parse trees from the input files, as specified by the Jack grammar.
 */
 public class JackAnalyzer {
     public static void main(String[] args) {
@@ -22,6 +20,7 @@ public class JackAnalyzer {
         BufferedWriter writer = null;
         
         try {
+            
             tokenizer = new JackTokenizer(f);
             writer = new BufferedWriter(new FileWriter("../../tools/output.xml"));
 
@@ -36,7 +35,7 @@ public class JackAnalyzer {
 
                 if (tokenType.equals("KEYWORD")) {
                     writer.write("<" + tokenType.toLowerCase() + "> ");
-                    writer.write(tokenizer.keyWord().toLowerCase());
+                    writer.write(tokenizer.keyWord().name().toLowerCase());
                     writer.write(" </" + tokenType.toLowerCase() + ">");
 
                 } else if (tokenType.equals("SYMBOL")) {
