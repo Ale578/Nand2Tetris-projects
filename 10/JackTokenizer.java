@@ -26,7 +26,7 @@ public class JackTokenizer {
             
             handleComments();
 
-            if (nextChar != 32 && nextChar != 10 && nextChar != 13) { // skip spaces and new lines
+            if (nextChar != 32 && nextChar != 10 && nextChar != 13 && nextChar != 9) { // skip spaces, new lines and tabs
                 return true;
             }
             nextChar = reader.read();
