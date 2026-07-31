@@ -26,7 +26,7 @@ public class JackTokenizer {
             
             handleComments();
 
-            if (nextChar != 32 && nextChar != 10) { // skip spaces and new lines
+            if (nextChar != 32 && nextChar != 10 && nextChar != 13) { // skip spaces and new lines
                 return true;
             }
             nextChar = reader.read();
@@ -35,13 +35,13 @@ public class JackTokenizer {
     }
 
     private void handleComments() throws IOException {
-        if (nextChar == 47) { // first forward slash
+        if (nextChar == 47) { // first forward slash suggests potential comment
             int previousChar = nextChar;
             nextChar = reader.read();
 
             // Handle single-line comment: //
             if (nextChar == 47) { // second forward slash
-                while (nextChar != -1 && nextChar != 10 ) { // line break
+                while (nextChar != -1 && nextChar != 10 && nextChar != 13) { // line break
                     nextChar = reader.read();
                 }
                 return;
