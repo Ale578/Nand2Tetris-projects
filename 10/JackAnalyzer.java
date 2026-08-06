@@ -33,6 +33,8 @@ public class JackAnalyzer {
 
         BufferedWriter writer = null;
 
+        CompilationEngine parser = null;
+
         for (String file : files) {
 
             try {
@@ -40,62 +42,73 @@ public class JackAnalyzer {
                 tokenizer = new JackTokenizer(file);
 
                 writer = new BufferedWriter(new FileWriter(file.replace(".jack", "7.xml"))); // CHANGE ONCE DONE WITH TESTING
-
-                writer.write("<tokens>");
-                writer.newLine();
-
-                while (tokenizer.hasMoreTokens()) {
-
+                if (tokenizer.hasMoreTokens()) {
                     tokenizer.advance();
 
-                    String tokenType = tokenizer.tokenType().name();
-
-                    if (tokenType.equals("KEYWORD")) {
-                        writer.write("<" + tokenType.toLowerCase() + "> ");
-                        writer.write(tokenizer.keyWord().name().toLowerCase());
-                        writer.write(" </" + tokenType.toLowerCase() + ">");
-
-                    } else if (tokenType.equals("SYMBOL")) {
-
-                        writer.write("<" + tokenType.toLowerCase() + "> ");
-
-                        char symbol = tokenizer.symbol();
-                        
-                        if (symbol == '<') {
-                            writer.write("&lt;");
-                        } else if (symbol == '>') {
-                            writer.write("&gt;");
-                        } else if (symbol == '"') {
-                            writer.write("&quot;");
-                        } else if (symbol == '&') {
-                            writer.write("&amp;");
-                        } else {
-                            writer.write(symbol);
-                        }
-
-                        writer.write(" </" + tokenType.toLowerCase() + ">");
-
-                    } else if (tokenType.equals("IDENTIFIER")) {
-                        writer.write("<" + tokenType.toLowerCase() + "> ");
-                        writer.write(tokenizer.identifier());
-                        writer.write(" </" + tokenType.toLowerCase() + ">");
-
-                    } else if (tokenType.equals("INT_CONST")) {
-                        writer.write("<integerConstant> ");
-                        writer.write(String.valueOf(tokenizer.intVal()));
-                        writer.write(" </integerConstant>");
-
-                    } else if (tokenType.equals("STRING_CONST")) {
-                        writer.write("<stringConstant> ");
-                        writer.write(tokenizer.stringVal());
-                        writer.write(" </stringConstant>");
-                    }
-                    writer.newLine();
+                    if (tokenizer.getCurrentToken().equals("class")) {
+                        parser = new CompilationEngine(tokenizer, writer);
+                        parser.compileClass();
+                    } 
                 }
-                writer.write("</tokens>");
-                writer.close();
+
+                //String tokenType = tokenizer.tokenType().name();
+
+
+            //     writer.write("<tokens>");
+            //     writer.newLine();
+
+            //     while (tokenizer.hasMoreTokens()) {
+
+            //         tokenizer.advance();
+
+            //         String tokenType = tokenizer.tokenType().name();
+
+            //         if (tokenType.equals("KEYWORD")) {
+            //             writer.write("<" + tokenType.toLowerCase() + "> ");
+            //             writer.write(tokenizer.keyWord().name().toLowerCase());
+            //             writer.write(" </" + tokenType.toLowerCase() + ">");
+
+            //         } else if (tokenType.equals("SYMBOL")) {
+
+            //             writer.write("<" + tokenType.toLowerCase() + "> ");
+
+            //             char symbol = tokenizer.symbol();
+                        
+            //             if (symbol == '<') {
+            //                 writer.write("&lt;");
+            //             } else if (symbol == '>') {
+            //                 writer.write("&gt;");
+            //             } else if (symbol == '"') {
+            //                 writer.write("&quot;");
+            //             } else if (symbol == '&') {
+            //                 writer.write("&amp;");
+            //             } else {
+            //                 writer.write(symbol);
+            //             }
+
+            //             writer.write(" </" + tokenType.toLowerCase() + ">");
+
+            //         } else if (tokenType.equals("IDENTIFIER")) {
+            //             writer.write("<" + tokenType.toLowerCase() + "> ");
+            //             writer.write(tokenizer.identifier());
+            //             writer.write(" </" + tokenType.toLowerCase() + ">");
+
+            //         } else if (tokenType.equals("INT_CONST")) {
+            //             writer.write("<integerConstant> ");
+            //             writer.write(String.valueOf(tokenizer.intVal()));
+            //             writer.write(" </integerConstant>");
+
+            //         } else if (tokenType.equals("STRING_CONST")) {
+            //             writer.write("<stringConstant> ");
+            //             writer.write(tokenizer.stringVal());
+            //             writer.write(" </stringConstant>");
+            //         }
+            //         writer.newLine();
+            //     }
+            //     writer.write("</tokens>");
+            writer.close();
             } catch (IOException e) {
-                    System.err.println("Unable to open " + f);
+                     System.err.println("Unable to open " + f);
             }
         }
     }
