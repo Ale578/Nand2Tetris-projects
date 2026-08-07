@@ -10,10 +10,11 @@ public class JackTokenizer {
     private PushbackReader reader;
     private int nextChar;
     private String currentToken;
+    private String previousToken;
     private static final String SYMBOLS = "{}()[].,;+-*/&|<>=~";
 
     public JackTokenizer(String file) throws IOException {
-        reader = new PushbackReader(new FileReader(file), 2);
+        reader = new PushbackReader(new FileReader(file), 1024);
         nextChar = reader.read();
     }
 
@@ -69,6 +70,8 @@ public class JackTokenizer {
 
     /** Builds the current token from the input stream based on the type of token.*/
     public void advance() throws IOException {
+
+        previousToken = currentToken;
         currentToken = "";
         char firstChar = (char) nextChar;
         currentToken += firstChar;
@@ -138,6 +141,24 @@ public class JackTokenizer {
         }
 
         return TokenType.idk;
+    }
+
+    /**Makes the tokenizer go back on token */
+    public void rewind() throws IOException {
+
+        reader.unread(nextChar);
+
+        String reversed = new StringBuilder(currentToken).deleteCharAt(0).reverse().toString();
+
+        for (int c : reversed.toCharArray()) {
+            //System.out.println((char) c);
+            reader.unread(c);
+        }
+        nextChar = currentToken.charAt(0);
+        
+        currentToken = previousToken;
+
+        return;
     }
 
     public KeyWord keyWord() {
