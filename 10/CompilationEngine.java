@@ -231,6 +231,15 @@ public class CompilationEngine {
 
         eatIdentifier();
 
+        if (tokenizer.getCurrentToken().equals("[")) {
+
+            eat("[");
+
+            compileExpression();
+
+            eat("]");
+        }
+
         eat("=");
 
         compileExpression();
@@ -240,7 +249,7 @@ public class CompilationEngine {
         writer.write("</letStatement>\n");
     }
 
-    public void compileWhile() throws IOException {
+    private void compileWhile() throws IOException {
         writer.write("<whileStatement>\n");
 
         eat("while");
@@ -267,7 +276,7 @@ public class CompilationEngine {
 
         if (isTerm()) {
 
-                compileExpression();
+            compileExpression();
         }
 
         eat(";");
@@ -323,44 +332,68 @@ public class CompilationEngine {
         writer.write("</expression>\n");
     }
 
-    private void compileTerm() throws IOException {
+    public void compileTerm() throws IOException {
         writer.write("<term>\n");
 
-        if (isTerm()) {
-
-            writeCurrentToken();
-
-            // if (tokenizer.hasMoreTokens()) {
-
-            //     tokenizer.advance();
+        if (tokenizer.tokenType() == TokenType.INT_CONST
+            || tokenizer.tokenType() == TokenType.STRING_CONST
+            || Set.of("true", "false", "null", "this").contains(tokenizer.getCurrentToken())) {
                 
-            //     if (tokenizer.getCurrentToken().equals("[") || tokenizer.getCurrentToken().equals("(")) {
-
-            //         writeCurrentToken();
-
-            //         if (tokenizer.hasMoreTokens()) {
-
-            //             tokenizer.advance();
-
-
-
-            //         }
-
-
-            //         System.err.println("Syntax error. Expected constant or identifier, got: " + tokenizer.tokenType().name());
-            //         System.exit(1);
-                    
-
-            //     } else {
-
-            //         tokenizer.rewind();
-            //     }
-            // }
+            writeCurrentToken();
 
             advance();
 
+        } else if (tokenizer.tokenType() == TokenType.IDENTIFIER) {
+
+            eatIdentifier();
+
+            if (tokenizer.getCurrentToken().equals("[")) {
+
+                eat("[");
+
+                compileExpression();
+
+                eat("]");
+
+            } else if (tokenizer.getCurrentToken().equals("(")) {
+
+                eat("(");
+
+                compileExpression();
+
+                eat(")");
+            
+            } else if (tokenizer.getCurrentToken().equals(".")) {
+
+                eat(".");
+
+                eatIdentifier();
+
+                eat("(");
+
+                compileExpressionList();
+
+                eat(")");
+            }
+        
+        } else if (tokenizer.getCurrentToken().equals("(")) {
+
+            eat("(");
+
+            compileExpression(); // Check it's an expression or term??
+
+            eat(")");
+
+        } else if (Set.of("-", "~").contains(tokenizer.getCurrentToken())) {
+
+            writeCurrentToken();
+
+            advance();
+
+            compileTerm();
+    
         } else {
-            System.err.println("Syntax error. Expected constant or identifier, got: " + tokenizer.tokenType().name());
+            System.err.println("Syntax error. Expected term, got " + tokenizer.getCurrentToken());
             System.exit(1);
         }
 
@@ -393,7 +426,23 @@ public class CompilationEngine {
                 writer.write("<keyword> " + tokenizer.keyWord().name().toLowerCase() + " </keyword>\n");
                 break;
             case SYMBOL:
-                writer.write("<symbol> " + tokenizer.symbol() + " </symbol>\n");
+
+                writer.write("<symbol> ");
+
+                char symbol = tokenizer.symbol();
+                        
+                if (symbol == '<') {
+                    writer.write("&lt;");
+                } else if (symbol == '>') {
+                    writer.write("&gt;");
+                } else if (symbol == '"') {
+                    writer.write("&quot;");
+                } else if (symbol == '&') {
+                    writer.write("&amp;");
+                } else {
+                    writer.write(symbol);
+                }
+                writer.write(" </symbol>\n");
                 break;
             case IDENTIFIER:
                 writer.write("<identifier> " + tokenizer.identifier() + " </identifier>\n");
@@ -452,15 +501,11 @@ public class CompilationEngine {
         }
     }
 
-    /*Optional eat */
-    // private boolean consume() throws IOException {
-    //     return ;
-    // }
-
     public boolean isTerm() throws IOException {
         if (tokenizer.tokenType() == TokenType.INT_CONST
             || tokenizer.tokenType() == TokenType.STRING_CONST
             || tokenizer.tokenType() == TokenType.IDENTIFIER
+            || tokenizer.getCurrentToken().equals("(")
             || Set.of("true", "false", "null", "this").contains(tokenizer.getCurrentToken())) {
 
                 return true;
