@@ -40,14 +40,15 @@ public class CompilationEngine {
         eat("{");
 
         while ((tokenizer.getCurrentToken().equals("static")
-            || tokenizer.getCurrentToken().equals("field"))) {
+        || tokenizer.getCurrentToken().equals("field"))) {
             
             compileClassVarDec();
         }
 
         while ((tokenizer.getCurrentToken().equals("constructor")
-            || tokenizer.getCurrentToken().equals("function")
-            || tokenizer.getCurrentToken().equals("method"))) {
+        || tokenizer.getCurrentToken().equals("function")
+        || tokenizer.getCurrentToken().equals("method"))) {
+
             compileSubroutine();
         }
 
@@ -89,7 +90,7 @@ public class CompilationEngine {
                 advance();
         } else {
             System.err.println("Syntax error on line " + tokenizer.getLineNumber() 
-            + ": expected '" + "', got '" + tokenizer.getCurrentToken() + "' (" + tokenizer.tokenType() + ")");
+            + ": expected type or void, got '" + tokenizer.getCurrentToken() + "' (" + tokenizer.tokenType() + ")");
             System.exit(1);
         }
 
@@ -124,18 +125,18 @@ public class CompilationEngine {
 
         if (isType()) {
                 
+            eatType();
+
+            eatIdentifier();
+
+            while (tokenizer.getCurrentToken().equals(",")) {
+
+                eat(",");
+
                 eatType();
 
                 eatIdentifier();
-
-                while (tokenizer.getCurrentToken().equals(",")) {
-
-                    eat(",");
-
-                    eatType();
-
-                    eatIdentifier();
-                }
+            }
         }
 
         writer.write("</parameterList>\n");
@@ -327,8 +328,8 @@ public class CompilationEngine {
         writer.write("<term>\n");
 
         if (tokenizer.tokenType() == TokenType.INT_CONST
-            || tokenizer.tokenType() == TokenType.STRING_CONST
-            || Set.of("true", "false", "null", "this").contains(tokenizer.getCurrentToken())) {
+        || tokenizer.tokenType() == TokenType.STRING_CONST
+        || Set.of("true", "false", "null", "this").contains(tokenizer.getCurrentToken())) {
                 
             writeCurrentToken();
 
@@ -384,7 +385,8 @@ public class CompilationEngine {
             compileTerm();
     
         } else {
-            System.err.println("Syntax error. Expected term, got " + tokenizer.getCurrentToken());
+            System.err.println("Syntax error on line " + tokenizer.getLineNumber()
+            + ": expected term, got '" + tokenizer.getCurrentToken() + "' (" + tokenizer.tokenType() + ")");
             System.exit(1);
         }
 
@@ -501,7 +503,7 @@ public class CompilationEngine {
             advance();
         } else {
             System.err.println("Syntax error on line " + tokenizer.getLineNumber() 
-            + ": expected type non-terminal, got '" + tokenizer.getCurrentToken() + "' (" + tokenizer.tokenType() + ")");
+            + ": expected type, got '" + tokenizer.getCurrentToken() + "' (" + tokenizer.tokenType() + ")");
             System.exit(1);
         }
     }
@@ -509,12 +511,12 @@ public class CompilationEngine {
     /** Returns true if tokens make up a term. Does not distinguish between variable, array, and subroutine call. */
     public boolean isTerm() throws IOException {
         if (tokenizer.tokenType() == TokenType.INT_CONST
-            || tokenizer.tokenType() == TokenType.STRING_CONST
-            || tokenizer.tokenType() == TokenType.IDENTIFIER
-            || tokenizer.getCurrentToken().equals("(")
-            || Set.of("true", "false", "null", "this").contains(tokenizer.getCurrentToken())) {
+        || tokenizer.tokenType() == TokenType.STRING_CONST
+        || tokenizer.tokenType() == TokenType.IDENTIFIER
+        || tokenizer.getCurrentToken().equals("(")
+        || Set.of("true", "false", "null", "this").contains(tokenizer.getCurrentToken())) {
 
-                return true;
+            return true;
 
         } else if (Set.of("-", "~").contains(tokenizer.getCurrentToken())) {
 
