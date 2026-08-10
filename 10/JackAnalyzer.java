@@ -41,7 +41,7 @@ public class JackAnalyzer {
                 
                 tokenizer = new JackTokenizer(file);
 
-                writer = new BufferedWriter(new FileWriter(file.replace(".jack", "7.xml"))); // CHANGE ONCE DONE WITH TESTING
+                writer = new BufferedWriter(new FileWriter(file.replace(".jack", ".xml")));
                 if (tokenizer.hasMoreTokens()) {
                     tokenizer.advance();
 

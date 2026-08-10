@@ -14,11 +14,6 @@ public class CompilationEngine {
         writer = output;
     }
 
-    public void changeFile(JackTokenizer input, BufferedWriter output) throws IOException {
-        tokenizer = input;
-        writer = output;
-    }
-
     private void advance() throws IOException {
         if (tokenizer.hasMoreTokens()) {
 
