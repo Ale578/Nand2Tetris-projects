@@ -7,7 +7,7 @@ public class CompilationEngine {
 
     public JackTokenizer tokenizer;
     public BufferedWriter writer;
-    private static String OPERATORS = "+-*/&|<>=";
+    private static final String OPERATORS = "+-*/&|<>=";
 
     public CompilationEngine(JackTokenizer input, BufferedWriter output) {
         tokenizer = input;
@@ -25,7 +25,7 @@ public class CompilationEngine {
             tokenizer.advance();
 
         } else {
-            System.err.println("Syntax error. Expected to advance");
+            System.err.println("Syntax error on line " + tokenizer.getLineNumber() + ": expected to be able to advance");
             System.exit(1);
         }
     }
@@ -51,19 +51,9 @@ public class CompilationEngine {
             compileSubroutine();
         }
 
-        eatLastClassToken();
+        eatWithoutAdvance("}");
 
         writer.write("</class>\n");
-    }
-
-    private void eatLastClassToken() throws IOException {
-        if (tokenizer.getCurrentToken().equals("}")) {
-            writeCurrentToken();
-
-        } else {
-            System.err.println("Syntax error. Expected }, got: " + tokenizer.getCurrentToken());
-            System.exit(1);
-        }
     }
 
     private void compileClassVarDec() throws IOException { 
@@ -98,7 +88,8 @@ public class CompilationEngine {
 
                 advance();
         } else {
-            System.err.println("Syntax error. Expected type identifier, int, char, boolean or void, got type " + tokenizer.tokenType().name());
+            System.err.println("Syntax error on line " + tokenizer.getLineNumber() 
+            + ": expected '" + "', got '" + tokenizer.getCurrentToken() + "' (" + tokenizer.tokenType() + ")");
             System.exit(1);
         }
 
@@ -380,7 +371,7 @@ public class CompilationEngine {
 
             eat("(");
 
-            compileExpression(); // Check it's an expression or term??
+            compileExpression();
 
             eat(")");
 
@@ -426,7 +417,6 @@ public class CompilationEngine {
                 writer.write("<keyword> " + tokenizer.keyWord().name().toLowerCase() + " </keyword>\n");
                 break;
             case SYMBOL:
-
                 writer.write("<symbol> ");
 
                 char symbol = tokenizer.symbol();
@@ -461,7 +451,19 @@ public class CompilationEngine {
 
             advance();
         } else {
-            System.err.println("Syntax error. Expected " + expected + ", got: " + tokenizer.getCurrentToken());
+            System.err.println("Syntax error on line " + tokenizer.getLineNumber() 
+            + ": expected '" + expected + "', got '" + tokenizer.getCurrentToken() + "' (" + tokenizer.tokenType() + ")");
+            System.exit(1);
+        }
+    }
+
+    private void eatWithoutAdvance(String expected) throws IOException {
+        if (tokenizer.getCurrentToken().equals(expected)) {
+            writeCurrentToken();
+
+        } else {
+            System.err.println("Syntax error on line " + tokenizer.getLineNumber() 
+            + ": expected '" + expected + "', got '" + tokenizer.getCurrentToken() + "' (" + tokenizer.tokenType() + ")");
             System.exit(1);
         }
     }
@@ -472,7 +474,8 @@ public class CompilationEngine {
 
             advance();
         } else {
-            System.err.println("Syntax error. Expected one of  " + expected + ", got: " + tokenizer.getCurrentToken());
+            System.err.println("Syntax error on line " + tokenizer.getLineNumber() 
+            + ": expected one of " + expected + ", got '" + tokenizer.getCurrentToken() + "' (" + tokenizer.tokenType() + ")");
             System.exit(1);
         }
     }
@@ -484,7 +487,8 @@ public class CompilationEngine {
 
             advance();
         } else {
-            System.err.println("Syntax error. Expected type identifier, got type " + tokenizer.tokenType().name());
+            System.err.println("Syntax error on line " + tokenizer.getLineNumber() 
+            + ": expected identifier, got '" + tokenizer.getCurrentToken() + "' (" + tokenizer.tokenType() + ")");
             System.exit(1);
         }
     }
@@ -496,11 +500,13 @@ public class CompilationEngine {
 
             advance();
         } else {
-            System.err.println("Syntax error. Expected type identifier, int, char or boolean, got type " + tokenizer.tokenType().name());
+            System.err.println("Syntax error on line " + tokenizer.getLineNumber() 
+            + ": expected type non-terminal, got '" + tokenizer.getCurrentToken() + "' (" + tokenizer.tokenType() + ")");
             System.exit(1);
         }
     }
 
+    /** Returns true if tokens make up a term. Does not distinguish between variable, array, and subroutine call. */
     public boolean isTerm() throws IOException {
         if (tokenizer.tokenType() == TokenType.INT_CONST
             || tokenizer.tokenType() == TokenType.STRING_CONST

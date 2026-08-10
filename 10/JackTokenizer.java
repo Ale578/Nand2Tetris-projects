@@ -11,11 +11,13 @@ public class JackTokenizer {
     private int nextChar;
     private String currentToken;
     private String previousToken;
+    private int lineNumber;
     private static final String SYMBOLS = "{}()[].,;+-*/&|<>=~";
 
     public JackTokenizer(String file) throws IOException {
         reader = new PushbackReader(new FileReader(file), 1024);
         nextChar = reader.read();
+        lineNumber = 1;
     }
 
     /** Makes tokenizer move ahead until it finds the start of
@@ -30,6 +32,11 @@ public class JackTokenizer {
             if (nextChar != 32 && nextChar != 10 && nextChar != 13 && nextChar != 9) { // skip spaces, new lines and tabs
                 return true;
             }
+
+            if (nextChar == 10) {
+                lineNumber++;
+            }
+
             nextChar = reader.read();
         }
         return false;
@@ -183,6 +190,10 @@ public class JackTokenizer {
 
     public String getCurrentToken() {
         return currentToken;
+    }
+
+    public int getLineNumber() {
+        return lineNumber;
     }
 
 }
