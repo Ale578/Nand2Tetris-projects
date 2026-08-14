@@ -1,4 +1,5 @@
 import java.io.BufferedWriter;
+import java.io.FileWriter;
 import java.io.IOException;
 import java.util.Set;
 
@@ -9,9 +10,16 @@ public class CompilationEngine {
     public BufferedWriter writer;
     private static final String OPERATORS = "+-*/&|<>=";
 
-    public CompilationEngine(JackTokenizer input, BufferedWriter output) {
+    public void compileFile(JackTokenizer input, String file) throws IOException {
+
         tokenizer = input;
-        writer = output;
+
+        writer = new BufferedWriter(new FileWriter(file));
+
+        compileClass();
+
+        writer.close();
+
     }
 
     private void advance() throws IOException {
