@@ -42,15 +42,12 @@ public class CompilationEngine {
 
         eat("{");
 
-        while ((tokenizer.getCurrentToken().equals("static")
-        || tokenizer.getCurrentToken().equals("field"))) {
+        while (isClassVarDec()) {
             
             compileClassVarDec();
         }
 
-        while ((tokenizer.getCurrentToken().equals("constructor")
-        || tokenizer.getCurrentToken().equals("function")
-        || tokenizer.getCurrentToken().equals("method"))) {
+        while (isSubroutine()) {
 
             compileSubroutine();
         }
@@ -330,15 +327,15 @@ public class CompilationEngine {
     public void compileTerm() throws IOException {
         writer.write("<term>\n");
 
-        if (tokenizer.tokenType() == TokenType.INT_CONST
-        || tokenizer.tokenType() == TokenType.STRING_CONST
+        if (tokenizer.tokenType().equals("integerConstant")
+        || tokenizer.tokenType().equals("stringConstant")
         || Set.of("true", "false", "null", "this").contains(tokenizer.getCurrentToken())) {
                 
             writeCurrentToken();
 
             advance();
 
-        } else if (tokenizer.tokenType() == TokenType.IDENTIFIER) {
+        } else if (tokenizer.tokenType().equals("identifier")) {
 
             eatIdentifier();
 
@@ -418,11 +415,14 @@ public class CompilationEngine {
     private void writeCurrentToken() throws IOException {
 
         switch (tokenizer.tokenType()) {
-            case KEYWORD:
-                writer.write("<keyword> " + tokenizer.keyWord().name().toLowerCase() + " </keyword>\n");
+            case "keyword":
+            case "identifier":
+            case "integerConstant":
+            case "stringConstant":
+                writer.write("<" + tokenizer.tokenType() + "> " + tokenizer.getCurrentToken() + " </" + tokenizer.tokenType() + ">\n");
                 break;
-            case SYMBOL:
-                writer.write("<symbol> ");
+            case "symbol":
+                writer.write("<" + tokenizer.tokenType() + "> ");
 
                 char symbol = tokenizer.symbol();
                         
@@ -437,16 +437,7 @@ public class CompilationEngine {
                 } else {
                     writer.write(symbol);
                 }
-                writer.write(" </symbol>\n");
-                break;
-            case IDENTIFIER:
-                writer.write("<identifier> " + tokenizer.identifier() + " </identifier>\n");
-                break;
-            case INT_CONST:
-                writer.write("<integerConstant> " + String.valueOf(tokenizer.intVal()) + " </integerConstant>\n");
-                break;
-            case STRING_CONST:
-                writer.write("<stringConstant> " + tokenizer.stringVal() + " </stringConstant>\n");
+                writer.write(" </" + tokenizer.tokenType() + ">\n");
         }
     }
 
@@ -486,7 +477,7 @@ public class CompilationEngine {
     }
 
     private void eatIdentifier() throws IOException {
-        if (tokenizer.tokenType() == TokenType.IDENTIFIER) {
+        if (tokenizer.tokenType().equals("identifier")) {
             
             writeCurrentToken();
 
@@ -513,9 +504,7 @@ public class CompilationEngine {
 
     /** Returns true if tokens make up a term. Does not distinguish between variable, array, and subroutine call. */
     public boolean isTerm() throws IOException {
-        if (tokenizer.tokenType() == TokenType.INT_CONST
-        || tokenizer.tokenType() == TokenType.STRING_CONST
-        || tokenizer.tokenType() == TokenType.IDENTIFIER
+        if (Set.of("integerConstant", "stringConstant", "identifier").contains(tokenizer.getCurrentToken())
         || tokenizer.getCurrentToken().equals("(")
         || Set.of("true", "false", "null", "this").contains(tokenizer.getCurrentToken())) {
 
@@ -535,11 +524,22 @@ public class CompilationEngine {
         return false;
     }
 
+    private boolean isSubroutine() {
+        return tokenizer.getCurrentToken().equals("constructor")
+            || tokenizer.getCurrentToken().equals("function")
+            || tokenizer.getCurrentToken().equals("method");
+    }
+
+    private boolean isClassVarDec() {
+        return tokenizer.getCurrentToken().equals("static") 
+            || tokenizer.getCurrentToken().equals("field"); 
+    }
+
     private boolean isType() {
         return tokenizer.getCurrentToken().equals("int")
             || tokenizer.getCurrentToken().equals("char")
             || tokenizer.getCurrentToken().equals("boolean")
-            || tokenizer.tokenType() == TokenType.IDENTIFIER;
+            || tokenizer.tokenType().equals("identifier");
     }
 
     private boolean isStatement() {
