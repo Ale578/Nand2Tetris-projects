@@ -85,7 +85,7 @@ public class JackTokenizer {
         nextChar = reader.read();
 
         // Handles symbols
-        if (tokenType() == TokenType.SYMBOL) {
+        if (tokenType().equals("symbol")) {
             return;
         }
         
@@ -120,34 +120,34 @@ public class JackTokenizer {
     }
 
     /** Determines the type of the current token.*/
-    public TokenType tokenType() {
+    public String tokenType() {
         if (SYMBOLS.indexOf(currentToken) != -1) {
-            return TokenType.SYMBOL;
+            return "symbol";
         }
 
         if (currentToken.matches("^\\d+$")) {
             int number = Integer.parseInt(currentToken);
             if (0 <= number && number <= 32767) {
-                return TokenType.INT_CONST;
+                return "integerConstant";
             }
         }
 
         if (currentToken.matches("^\".*\"$")) {
-            return TokenType.STRING_CONST;
+            return "stringConstant";
         }
 
         try {
         KeyWord.valueOf(currentToken.toUpperCase());
-            return TokenType.KEYWORD;
+            return "keyword";
 
         } catch (IllegalArgumentException e) {}
 
 
         if (currentToken.matches("^[a-zA-Z_]([a-zA-Z\\d]|_)*")) {
-            return TokenType.IDENTIFIER;
+            return "identifier";
         }
 
-        return TokenType.idk;
+        return "idk";
     }
 
     /**Makes the tokenizer go back on token */
