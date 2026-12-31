@@ -1,7 +1,7 @@
 import java.io.BufferedWriter;
 import java.io.FileWriter;
 import java.io.IOException;
-
+ 
 public class CodeWriter {
     BufferedWriter writer;
     static int labelCount = 0;
@@ -237,6 +237,7 @@ public class CodeWriter {
             "@SP\n" +
             "M=D\n"
         );
+        writeCall("Sys.init", 0);
     }
 
     public void writeLabel(String label) throws IOException {
